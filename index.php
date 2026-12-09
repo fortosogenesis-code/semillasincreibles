@@ -14,10 +14,9 @@ $semilla_editar = [
 
 if (isset($_GET["editar"])) {
     $id_editar = intval($_GET["editar"]);
-    $res_ed = $conexion->query("SELECT * FROM semillas WHERE id = $id_editar");
-    if ($res_ed && $res_ed->num_rows > 0) {
-        $editando = true;
-        $semilla_editar = $res_ed->fetch_assoc();
+    $res_ed =$conexion->query("SELECT * FROM semillas WHERE id = $id_editar");
+    if ($res_ed && $res_ed->num_rows > 0) {$editando = true;
+        $semilla_editar =$res_ed->fetch_assoc();
     }
 }
 
@@ -28,17 +27,16 @@ $filtro_cat = isset($_GET["filtro_cat"]) ? $conexion->real_escape_string($_GET["
 
 $sql = "SELECT * FROM semillas WHERE 1=1";
 if ($busqueda !== "") {
-    $sql .= " AND (nombre_semilla LIKE '%$busqueda%' OR codigo_seed LIKE '%$busqueda%' OR destacado LIKE '%$busqueda%' OR estructuras LIKE '%$busqueda%')";
+    $sql .= " AND (nombre_semilla LIKE '%$busqueda\%' OR codigo_seed LIKE '\%$busqueda%' OR destacado LIKE '%$busqueda\%' OR estructuras LIKE '\%$busqueda%')";
 }
 if ($filtro_cat !== "") {
     $sql .= " AND categoria = '$filtro_cat'";
 }
 $sql .= " ORDER BY id DESC";
 
-$resultado = $conexion->query($sql);
-$total_mostradas = $resultado ? $resultado->num_rows : 0;
+$resultado =$conexion->query($sql);$total_mostradas = $resultado ? $resultado->num_rows : 0;
 
-$res_total = $conexion->query("SELECT COUNT(*) AS total FROM semillas");
+$res_total =$conexion->query("SELECT COUNT(*) AS total FROM semillas");
 $total_bd = $res_total ? $res_total->fetch_assoc()["total"] : 0;
 ?>
 <!DOCTYPE html>
@@ -106,8 +104,7 @@ $total_bd = $res_total ? $res_total->fetch_assoc()["total"] : 0;
                         <select id="categoria" name="categoria" required>
                             <?php
                             $categorias = ["Bosque abedul", "Jungla", "Montañas", "Cuevas", "Lugares nevados", "Mar"];
-                            foreach ($categorias as $cat) {
-                                $sel = ($semilla_editar["categoria"] === $cat) ? "selected" : "";
+                            foreach ($categorias as $cat) {$sel = ($semilla_editar["categoria"] === $cat) ? "selected" : "";
                                 echo "<option value='$cat' $sel>$cat</option>";
                             }
                             ?>
@@ -119,9 +116,8 @@ $total_bd = $res_total ? $res_total->fetch_assoc()["total"] : 0;
                         <div class="grupo-opciones">
                             <?php
                             $enfoques = ["Exploración", "Construcción", "Supervivencia"];
-                            foreach ($enfoques as $enf) {
-                                $chk = ($semilla_editar["enfoque"] === $enf) ? "checked" : "";
-                                echo "<label><input type='radio' name='enfoque' value='$enf' $chk required> $enf</label>";
+                            foreach ($enfoques as $enf) {$chk = ($semilla_editar["enfoque"] === $enf) ? "checked" : "";
+                                echo "<label><input type='radio' name='enfoque' value='$enf' $chk required>$enf</label>";
                             }
                             ?>
                         </div>
@@ -132,9 +128,8 @@ $total_bd = $res_total ? $res_total->fetch_assoc()["total"] : 0;
                         <div class="grupo-opciones">
                             <?php
                             $lista_estructuras = ["Aldea", "Templo / Ruinas", "Cueva / Geoda", "Naufragio / Arrecife", "Portal en ruinas"];
-                            foreach ($lista_estructuras as $est) {
-                                $chk = in_array($est, $estructuras_guardadas) ? "checked" : "";
-                                echo "<label><input type='checkbox' name='estructuras[]' value='$est' $chk> $est</label>";
+                            foreach ($lista_estructuras as $est) {$chk = in_array($est,$estructuras_guardadas) ? "checked" : "";
+                                echo "<label><input type='checkbox' name='estructuras[]' value='$est' $chk>$est</label>";
                             }
                             ?>
                         </div>
@@ -179,94 +174,5 @@ $total_bd = $res_total ? $res_total->fetch_assoc()["total"] : 0;
                 <select name="filtro_cat">
                     <option value="">Todas las clasificaciones</option>
                     <?php
-                    foreach ($categorias as $cat) {
-                        $sel = ($filtro_cat === $cat) ? "selected" : "";
-                        echo "<option value='$cat' $sel>$cat</option>";
-                    }
-                    ?>
-                </select>
-                <button type="submit" class="btn btn-lapislazuli">🔍 Buscar</button>
-                <a href="index.php#seccion-catalogo" class="btn btn-piedra">Ver todas</a>
-            </form>
-
-            <div class="tabla-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Semilla y Código</th>
-                            <th>Clasificación</th>
-                            <th>Enfoque y Estructuras</th>
-                            <th>¿Por qué es increíble?</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($resultado && $resultado->num_rows > 0): ?>
-                            <?php while ($fila = $resultado->fetch_assoc()): ?>
-                                <?php
-                                $clase_cat = "cat-abedul";
-                                $icono_cat = "🌳";
-                                if ($fila["categoria"] === "Jungla") { $clase_cat = "cat-jungla"; $icono_cat = "🌿"; }
-                                elseif ($fila["categoria"] === "Montañas") { $clase_cat = "cat-montanas"; $icono_cat = "⛰️"; }
-                                elseif ($fila["categoria"] === "Cuevas") { $clase_cat = "cat-cuevas"; $icono_cat = "🕳️"; }
-                                elseif ($fila["categoria"] === "Lugares nevados") { $clase_cat = "cat-nevados"; $icono_cat = "❄️"; }
-                                elseif ($fila["categoria"] === "Mar") { $clase_cat = "cat-mar"; $icono_cat = "🌊"; }
-                                ?>
-                                <tr>
-                                    <td><strong>#<?php echo $fila["id"]; ?></strong></td>
-                                    <td>
-                                        <strong><?php echo htmlspecialchars($fila["nombre_semilla"]); ?></strong><br>
-                                        <span class="codigo-pill"><?php echo htmlspecialchars($fila["codigo_seed"]); ?></span>
-                                    </td>
-                                    <td>
-                                        <span class="badge <?php echo $clase_cat; ?>">
-                                            <?php echo $icono_cat . " " . htmlspecialchars($fila["categoria"]); ?>
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <strong>Enfoque:</strong> <?php echo htmlspecialchars($fila["enfoque"]); ?><br>
-                                        <strong>Hay:</strong> <?php echo htmlspecialchars($fila["estructuras"] ?: "Sin especificar"); ?>
-                                    </td>
-                                    <td><?php echo nl2br(htmlspecialchars($fila["destacado"])); ?></td>
-                                    <td>
-                                        <div style="display: flex; flex-direction: column; gap: 6px;">
-                                            <a href="index.php?editar=<?php echo $fila["id"]; ?>#formulario-semilla" class="btn btn-oro">✏️ Editar</a>
-                                            <a href="acciones.php?eliminar=<?php echo $fila["id"]; ?>"
-                                               class="btn btn-redstone"
-                                               onclick="return confirm('⚠️ Caja de diálogo: ¿Seguro que deseas eliminar la semilla #<?php echo $fila['id']; ?>?');">
-                                               🗑️ Eliminar
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endwhile; ?>
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="6" style="text-align: center; padding: 20px;">
-                                    No se encontraron semillas todavía. ¡Registra tu primera semilla arriba!
-                                </td>
-                            </tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
-
-    <footer class="barra-estado">
-        <div>
-            <span class="estado-ok">● Conectado</span> | BD: <strong>semillasincreiblesgenesisssf507</strong> | Edición: Minecraft Bedrock
-        </div>
-        <div>
-            Semillas guardadas: <strong><?php echo $total_bd; ?></strong> / 15 máx. sugeridas
-        </div>
-    </footer>
-
-    <script>
-        function confirmarGuardado() {
-            return confirm("🧱 Confirmación: ¿Deseas guardar los datos de esta semilla en la base de datos?");
-        }
-    </script>
-</body>
-</html>
+                    foreach ($categorias as $cat) {$sel = ($filtro_cat ===$cat) ? "selected" : "";
+                        echo "<option value
