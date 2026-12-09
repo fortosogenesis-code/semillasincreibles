@@ -1,10 +1,11 @@
 <?php
-$servidor = "sql107.infinityfree.com";
-$usuario = "if0_43631198";
-$contrasena = "TU_CONTRASEÑA_DE_INFINITYFREE";
-$basedatos = "if0_43631198_semillasincreiblesgenesisssf507";
+$servidor   = getenv('MYSQLHOST') ?: 'localhost';
+$usuario    = getenv('MYSQLUSER') ?: 'root';
+$contrasena = getenv('MYSQLPASSWORD') ?: '';
+$basedatos  = getenv('MYSQLDATABASE') ?: 'semillasincreiblesgenesisssf507';
+$puerto     = getenv('MYSQLPORT') ?: 3306;
 
-$conexion = new mysqli($servidor, $usuario, $contrasena, $basedatos);
+$conexion = new mysqli($servidor, $usuario, $contrasena, $basedatos, (int)$puerto);
 
 if ($conexion->connect_error) {
     die("Error de conexión: " . $conexion->connect_error);
