@@ -1,15 +1,19 @@
 <?php
-$servidor   = getenv('MYSQLHOST') ?: 'localhost';
-$usuario    = getenv('MYSQLUSER') ?: 'root';
-$contrasena = getenv('MYSQLPASSWORD') ?: '';
-$basedatos  = getenv('MYSQLDATABASE') ?: 'semillasincreiblesgenesisssf507';
-$puerto     = getenv('MYSQLPORT') ?: 3306;
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-$conexion = new mysqli($servidor, $usuario, $contrasena, $basedatos, (int)$puerto);
+$servidor   = getenv('MYSQLHOST') ?: ($_ENV['MYSQLHOST'] ?? ($_SERVER['MYSQLHOST'] ?? ''));
+$usuario    = getenv('MYSQLUSER') ?: ($_ENV['MYSQLUSER'] ?? ($_SERVER['MYSQLUSER'] ?? ''));
+$contrasena = getenv('MYSQLPASSWORD') ?: ($_ENV['MYSQLPASSWORD'] ?? ($_SERVER['MYSQLPASSWORD'] ?? ''));
+$basedatos  = getenv('MYSQLDATABASE') ?: ($_ENV['MYSQLDATABASE'] ?? ($_SERVER['MYSQLDATABASE'] ?? 'semillasincreiblesgenesisssf507'));
+$puerto     = getenv('MYSQLPORT') ?: ($_ENV['MYSQLPORT'] ?? ($_SERVER['MYSQLPORT'] ?? 3306));
 
-if ($conexion->connect_error) {
-    die("Error de conexión: " . $conexion->connect_error);
+if ($servidor === '' || $usuario === '') {
+    die("Faltan variables de conexión en el entorno (MYSQLHOST / MYSQLUSER). Revisa la pestaña Variables de semillasincreibles en Railway.");
 }
 
-$conexion->set_charset("utf8mb4");
-?>
+try {
+    $conexion = new mysqli($servidor, $usuario, $contrasena, $basedatos, (int)$puerto);
+    $conexion->set_charset("utf8mb4");
+} catch (mysqli_sql_exception $e) {
+    die("Error al conectar a MySQL: " . htmlspecialchars($e->getMessage()));
+}
